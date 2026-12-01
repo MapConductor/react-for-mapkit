@@ -15,28 +15,6 @@ const DEFAULT_MIN_ZOOM = 0;
 const DEFAULT_MAX_ZOOM = 22;
 
 /**
- * Whether two sources would produce the same tile overlay. Opacity is a plain
- * property on the overlay, so an opacity-only change can reuse the existing
- * overlay instead of recreating it.
- */
-function sourcesRenderEquivalent(a: RasterLayerSource, b: RasterLayerSource): boolean {
-  if (a.type !== b.type) return false;
-  if (a.type === 'UrlTemplate' && b.type === 'UrlTemplate') {
-    return (
-      a.template === b.template &&
-      (a.scheme ?? TileScheme.XYZ) === (b.scheme ?? TileScheme.XYZ) &&
-      (a.minZoom ?? DEFAULT_MIN_ZOOM) === (b.minZoom ?? DEFAULT_MIN_ZOOM) &&
-      (a.maxZoom ?? DEFAULT_MAX_ZOOM) === (b.maxZoom ?? DEFAULT_MAX_ZOOM)
-    );
-  }
-  if (a.type === 'ArcGisService' && b.type === 'ArcGisService') {
-    return a.serviceUrl === b.serviceUrl;
-  }
-  // TileJson never yields an overlay, so it can never be reused.
-  return false;
-}
-
-/**
  * Web port of `MapKitRasterLayerOverlayRenderer` (raster/MapKitRasterLayerOverlayRenderer.swift).
  * Uses `mapkit.TileOverlay` in place of the native `MKTileOverlay`; opacity is
  * applied through the overlay's own `opacity` property.
@@ -73,7 +51,10 @@ export class MapKitRasterLayerOverlayRenderer implements RasterLayerOverlayRende
       }
       // When the source is otherwise unchanged, reuse the existing overlay and
       // just update its opacity. Recreating it would re-fetch every tile.
-      if (prev.layer && sourcesRenderEquivalent(prev.state.source, current.state.source)) {
+      // `prev.state` is the same object as `current.state` once it has been
+      // changed in place, so compare the fingerprint taken when the layer was
+      // last drawn rather than the two sources.
+      if (prev.layer && prev.fingerPrint.source === current.fingerPrint.source) {
         prev.layer.opacity = normalizeOpacity(current.state.opacity);
         return prev.layer;
       }
