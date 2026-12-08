@@ -89,13 +89,40 @@ declare class MapKitViewHolder extends MapViewHolderBase<HTMLElement, mapkit.Map
  * 統一ズーム（Google Maps 基準・256px タイル）⇄ 高度の変換。
  *
  * MapKit JS はカメラを `cameraDistance`（地図中心の上空にあるカメラの高さ、メートル）で
- * 表す。ネイティブの `MKMapCamera.fromDistance` と同じ関係でズームと結び付ける。
- * オフセットは 0。換算式はコアの {@link WebMercatorZoomAltitudeConverter} にある。
+ * 表す。Google のズーム z で画面に写る地表の meter/px は
+ * `WEB_MERCATOR_INITIAL_MPP_256 · cos(lat) / 2^z` で、MapKit JS はそれを幅いっぱいに
+ * 広げる距離にカメラを置くので
+ *
+ * ```
+ * cameraDistance = WEB_MERCATOR_INITIAL_MPP_256 · widthPx / K · cos(lat) / 2^z
+ * ```
+ *
+ * となる（K = {@link MAPKIT_JS_GROUND_SPAN_PER_DISTANCE}）。距離が**ビューポート幅に比例**
+ * するので、定数の zoom0Altitude では幅の違う地図で Google とズームが合わない
+ * （camera-sync の 342px 幅ペインで約 1.9 レベル引いていた）。
+ *
+ * 幅はプロバイダが {@link setViewportWidthProvider} で渡す。幅が分からない間
+ * （レイアウト前・単体利用）は従来どおり定数 `zoom0Altitude` で近似する。
  */
 declare class MapKitZoomAltitudeConverter extends WebMercatorZoomAltitudeConverter {
     /** Matches the native `MapKitZoomAltitudeConverter` default. */
     static readonly MAPKIT_OPTIMIZED_ZOOM0_ALTITUDE = 171319879;
+    private viewportWidthProvider;
     constructor(zoom0Altitude?: number);
+    /** ズーム 0・赤道での `cameraDistance`。幅が分かればそこから導く。 */
+    private effectiveZoom0Altitude;
+    /** 定数 `zoom0Altitude` で計算する親の式に掛ける倍率。 */
+    private viewportScale;
+    zoomLevelToAltitude(params: {
+        zoomLevel: number;
+        latitude: number;
+        tilt: number;
+    }): number;
+    altitudeToZoomLevel({ altitude, latitude, tilt }: {
+        altitude: number;
+        latitude: number;
+        tilt: number;
+    }): number;
 }
 
 type MapKitActualMap = mapkit.Map;
