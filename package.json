@@ -1,6 +1,6 @@
 {
   "name": "@mapconductor/react-for-mapkit",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Apple MapKit provider for MapConductor React SDK",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
