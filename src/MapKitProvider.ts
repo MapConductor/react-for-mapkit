@@ -84,6 +84,9 @@ export class MapKitProvider extends MapProvider {
 
     const design = config.mapDesignType ?? MapKitMapDesign.Standard;
     const converter = new MapKitZoomAltitudeConverter();
+    // MapKit JS places the camera so the ground span fits the viewport WIDTH, so
+    // the zoom <-> cameraDistance relation scales with the element's width.
+    converter.setViewportWidthProvider(() => container.clientWidth);
     const initialCamera = config.initCameraPosition;
     const latitude = initialCamera.position.latitude;
 
