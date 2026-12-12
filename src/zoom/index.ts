@@ -1,1 +1,0 @@
-export { MapKitZoomAltitudeConverter } from './ZoomAltitudeConverter';
