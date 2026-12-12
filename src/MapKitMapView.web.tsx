@@ -29,9 +29,12 @@ import {
   RasterTilePreferenceKey,
   markerIconExtentPx,
 } from '@mapconductor/js-sdk-core';
-import type { MapKitViewStateInterface } from './MapKitViewState';
-import type { MapKitViewController } from './MapKitViewController';
-import { MapKitProvider, type MapKitConfig } from './MapKitProvider';
+import {
+  MapKitProvider,
+  type MapKitConfig,
+  type MapKitViewController,
+  type MapKitViewStateInterface,
+} from '@mapconductor/js-for-mapkit';
 
 const MISSING_TOKEN_MESSAGE =
   'A MapKit JS authorization token is required. Set token via useMapKitViewState({ token }).';
